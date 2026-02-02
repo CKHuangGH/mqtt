@@ -70,3 +70,4 @@ scp -o StrictHostKeyChecking=no ./runner6-deployment.yaml chuang@172.16.111.106:
 scp -o StrictHostKeyChecking=no ./runner7-deployment.yaml chuang@172.16.111.106:/home/chuang/scalabilitysuite_smart_home_mqttv5_10x_nanomq/$time/deployment_files/runner7-deployment.yaml
 scp -o StrictHostKeyChecking=no ./runner8-deployment.yaml chuang@172.16.111.106:/home/chuang/scalabilitysuite_smart_home_mqttv5_10x_nanomq/$time/deployment_files/runner8-deployment.yaml
 rm -rf results/
+rm -f results-$time.tar.gz
