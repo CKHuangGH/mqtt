@@ -1,4 +1,5 @@
 mkdir /var/log/ntpsec
+sudo apt-get update
 sudo apt-get install tcpdump -y
 # sudo apt-get install ntp -y
 sudo apt-get install screen -y
@@ -26,6 +27,7 @@ done < "node_ip_all"
 
 while IFS= read -r ip_address; do
   ssh -n -o StrictHostKeyChecking=no root@"$ip_address" mkdir /var/log/chrony
+  ssh -n -o StrictHostKeyChecking=no root@"$ip_address" sudo apt-get update
   ssh -n -o StrictHostKeyChecking=no root@"$ip_address" sudo apt-get install -y chrony=4.3*
   ssh -n -o StrictHostKeyChecking=no root@"$ip_address" "nohup bash /root/ntp.sh 2>&1 &"
   ssh -n -o StrictHostKeyChecking=no root@"$ip_address" "sudo sysctl -w \
