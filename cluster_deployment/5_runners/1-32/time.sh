@@ -1,35 +1,38 @@
+#!/usr/bin/env bash
+
 set -euo pipefail
 
-# ç”¨æ³•: ./modify_duration.sh NEW_DURATION [ROOT_DIR]
-# ä¾‹å­: ./modify_duration.sh 08:00:00 .
+# Usage: ./modify_duration.sh NEW_DURATION [ROOT_DIR]
+# Example: ./modify_duration.sh 08:00:00 .
 
 NEW_DURATION="${1:-}"
 ROOT_DIR="${2:-.}"
 
 if [[ -z "${NEW_DURATION}" ]]; then
-  echo "ç”¨æ³•: $0 NEW_DURATION [ROOT_DIR]" >&2
-  echo "ä¾‹å­: $0 08:00:00 ." >&2
+  echo "Usage: $0 NEW_DURATION [ROOT_DIR]" >&2
+  echo "Example: $0 08:00:00 ." >&2
   exit 1
 fi
 
-# æ ¡é©—æ™‚é–“æ ¼å¼ HH:MM:SS
+# Validate the time format (HH:MM:SS)
 if [[ ! "${NEW_DURATION}" =~ ^[0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]; then
-  echo "âŒ NEW_DURATION å¿…é ˆæ˜¯ HH:MM:SS æ ¼å¼ï¼Œä¾‹å¦‚ 08:00:00" >&2
+  echo "ERROR: NEW_DURATION must be in HH:MM:SS format (e.g., 08:00:00)." >&2
   exit 1
 fi
 
 NEW="duration = \"${NEW_DURATION}\""
 
-echo "ðŸ”Ž åœ¨ ${ROOT_DIR} è£¡æŸ¥æ‰¾ä¸¦æ›¿æ›æ‰€æœ‰ duration = \"??:??:??\""
-echo "   â†’ ${NEW}"
+echo "Searching for and replacing all duration values in ${ROOT_DIR}"
+echo "New value: ${NEW}"
 echo
 
-# éžè¿´éæ­·æª”æ¡ˆï¼Œç›´æŽ¥æ›¿æ›
+# Recursively search and modify files, excluding the .git directory
 grep -RIl --exclude-dir='.git' -- 'duration = "' "${ROOT_DIR}" | while read -r f; do
-  echo "âœï¸  ä¿®æ”¹ $f"
-  # åŒ¹é… duration = "HH:MM:SS" ä¸¦æ•´è¡Œæ›¿æ›æˆæ–°å€¼
+  echo "Modifying: $f"
+
+  # Match duration = "HH:MM:SS" and replace it with the new value
   sed -i -E "s/duration = \"[0-9]{2}:[0-9]{2}:[0-9]{2}\"/${NEW}/g" "$f"
 done
 
 echo
-echo "âœ… æ›¿æ›å®Œæˆ"
+echo "Replacement completed successfully."
