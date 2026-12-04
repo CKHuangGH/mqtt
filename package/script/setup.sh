@@ -221,3 +221,13 @@ done
 #     sleep 1
 # done
 # cilium multicast add --group-ip 239.255.0.1
+
+cilium config set multicast-enabled true
+
+kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
+
+cilium status --wait
+
+cilium multicast add --group-ip 239.255.0.1
+
+cilium multicast list subscriber --all
