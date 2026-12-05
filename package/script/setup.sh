@@ -47,6 +47,8 @@ helm repo update
 helm install cilium cilium/cilium \
   --version 1.17.6 \
   --namespace kube-system \
+  --set multicast.enabled=true \
+  --wait \
   --set operator.replicas=1 \
   --set operator.nodeSelector."node-role\.kubernetes\.io/control-plane"="" \
   --set operator.tolerations[0].key=node-role.kubernetes.io/control-plane \
@@ -71,6 +73,29 @@ for ((i=30; i>0; i--)); do
     printf "\r%3d" $i
     sleep 1
 done
+
+kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
+
+for ((i=30; i>0; i--)); do
+    printf "\r%3d" $i
+    sleep 1
+done
+
+cilium status --wait
+
+for ((i=10; i>0; i--)); do
+    printf "\r%3d" $i
+    sleep 1
+done
+
+cilium multicast add --group-ip 239.255.0.1
+
+for ((i=5; i>0; i--)); do
+    printf "\r%3d" $i
+    sleep 1
+done
+
+cilium multicast list subscriber --all
 
 kubectl -n kube-system patch deploy coredns --type=merge -p '{
   "spec": { "template": { "spec": {
@@ -221,13 +246,3 @@ done
 #     sleep 1
 # done
 # cilium multicast add --group-ip 239.255.0.1
-
-cilium config set multicast-enabled true
-
-kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
-
-cilium status --wait
-
-cilium multicast add --group-ip 239.255.0.1
-
-cilium multicast list subscriber --all
