@@ -65,12 +65,8 @@ PODS=$(kubectl get pods -n $NAMESPACE --no-headers -o custom-columns=":metadata.
 
 for pod in $PODS; do
     echo "Fetching logs from $pod ..."
-
     # Fetch current container logs
     kubectl logs -n $NAMESPACE --tail=$LINES $pod > "$OUT_DIR/${pod}.log" 2>&1
-
-    # Fetch previous container logs
-    kubectl logs -n $NAMESPACE --tail=$LINES --previous $pod > "$OUT_DIR/${pod}_previous.log" 2>&1
 done
 
 sudo systemctl status chrony >> results/chrony.txt
