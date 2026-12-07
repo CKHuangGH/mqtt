@@ -19,7 +19,7 @@ for scenario in $(cat scenarios.txt); do
             sleep 2
         done
 
-		kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/runnerdds{1,2,3,4,5} --timeout=3600s || echo "Experiment timeout or failure"
+		kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/runnerdds{1,2,3,4,5} --timeout=3750s || echo "Experiment timeout or failure"
 
         bash pull.sh "$times" "$scenario"
 
