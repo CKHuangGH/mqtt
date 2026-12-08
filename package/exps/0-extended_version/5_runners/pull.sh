@@ -13,7 +13,7 @@ for i in {1..5}; do
         \"containers\": [{
           \"name\": \"$pod\",
           \"image\": \"busybox:1.37\",
-          \"command\": [\"sleep\", \"3600\"],
+          \"command\": [\"sleep\", \"3750\"],
           \"volumeMounts\": [{
             \"name\": \"shared\",
             \"mountPath\": \"/data\",
@@ -27,14 +27,14 @@ for i in {1..5}; do
           }
         }]
       }
-    }" || exit 1
+    }"
 
-  kubectl wait --for=condition=Ready pod/"$pod" --timeout=120s || exit 1
+  kubectl wait --for=condition=Ready pod/"$pod" --timeout=3750s
 
-  kubectl cp "$pod":/data/logs "results/log/runner${i}" || exit 1
-  kubectl cp "$pod":/data/out "results/runner${i}" || exit 1
+  kubectl cp "$pod":/data/logs "results/log/runner${i}"
+  kubectl cp "$pod":/data/out "results/runner${i}"
 
-  kubectl delete pod "$pod" || exit 1
+  kubectl delete pod "$pod"
 done
 
 echo "==== kubectl get pod -o wide ====" >> results/cluster_info.txt
