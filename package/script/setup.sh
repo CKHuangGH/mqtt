@@ -227,7 +227,7 @@ done
 
 cilium status --wait
 
-for ((i=10; i>0; i--)); do
+for ((i=20; i>0; i--)); do
     printf "\r%3d" $i
     sleep 1
 done
