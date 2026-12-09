@@ -1,5 +1,4 @@
 #!/bin/bash
-set -e
 
 for scenario in $(cat scenarios.txt); do
 
@@ -19,16 +18,18 @@ for scenario in $(cat scenarios.txt); do
             sleep 2
         done
 
-		kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/runnerdds{1,2,3,4,5} --timeout=3750s"
+        kubectl wait --for=jsonpath='{.status.containerStatuses[*].state.terminated}' \
+            pod/runnerdds{1,2,3,4,5} --timeout=3750s
 
         bash pull.sh "$times" "$scenario"
 
-        kubectl delete -f runner-service.yaml
+        kubectl delete -f runner-service.yaml --ignore-not-found=true
 
         for i in {1..5}; do
-            kubectl delete -f runner${i}-deployment.yaml
+            kubectl delete -f runner${i}-deployment.yaml --ignore-not-found=true
         done
 
         sleep 60
+
     done
 done
