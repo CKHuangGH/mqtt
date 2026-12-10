@@ -2,19 +2,20 @@ time=$1
 scenario=$2
 mkdir -p results
 mkdir -p results/log
-
+mkdir -p results/oom
 kubectl describe pod runnerdds{1,2,3,4,5} > results/pod_describe.txt 2>&1
 
 for i in {1..5}; do
   pod="collector${i}"
 
-  kubectl run "$pod" --image=busybox:1.37 --restart=Never \
+  kubectl run "$pod" --image=busybox:latest --restart=Never \
     --overrides="{
       \"spec\": {
         \"nodeSelector\": {\"worker\": \"$((i+1))\"},
         \"containers\": [{
           \"name\": \"$pod\",
-          \"image\": \"busybox:1.37\",
+          \"image\": \"busybox:latest\",
+          \"imagePullPolicy\": \"IfNotPresent\",
           \"command\": [\"sleep\", \"3750\"],
           \"volumeMounts\": [{
             \"name\": \"shared\",
@@ -79,7 +80,7 @@ while IFS= read -r ip_address; do
   echo "===== $ip_address =====" >> results/chrony.txt
   ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=10 root@"$ip_address" chronyc tracking >> results/chrony.txt
   ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=10 root@"$ip_address" sudo systemctl status chrony >> results/chrony.txt
-  ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=10 root@"$ip_address" "journalctl -k -b --utc --no-pager | grep -Ei 'oom|out of memory|killed process'" > "results/oom-${ip_address}.txt" 2>&1
+  ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=10 root@"$ip_address" "journalctl -k -b --utc --no-pager | grep -Ei 'oom|out of memory|killed process'" > "results/oom/oom-${ip_address}.txt" 2>&1
 done < node_ip_workers
 
 sleep 5
