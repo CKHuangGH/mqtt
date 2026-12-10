@@ -218,23 +218,23 @@ done
 
 cilium config set multicast-enabled true
 
-kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
+kubectl -n kube-system rollout status daemonset/cilium --timeout=360s
 
-for ((i=30; i>0; i--)); do
+for ((i=60; i>0; i--)); do
     printf "\r%3d" $i
     sleep 1
 done
 
 cilium status --wait
 
-for ((i=20; i>0; i--)); do
+for ((i=30; i>0; i--)); do
     printf "\r%3d" $i
     sleep 1
 done
 
 cilium multicast add --group-ip 239.255.0.1
 
-for ((i=5; i>0; i--)); do
+for ((i=10; i>0; i--)); do
     printf "\r%3d" $i
     sleep 1
 done
