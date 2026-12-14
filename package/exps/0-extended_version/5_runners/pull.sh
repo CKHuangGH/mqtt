@@ -1,14 +1,19 @@
 time=$1
 scenario=$2
+
 mkdir -p results
 mkdir -p results/log
 mkdir -p results/oom
+
 kubectl describe pod runnerdds{1,2,3,4,5} > results/pod_describe.txt 2>&1
 
+pids=()
+
 for i in {1..5}; do
+(
   pod="collector${i}"
 
-  kubectl run "$pod" --image=busybox:latest --restart=Never \
+  if kubectl run "$pod" --image=busybox:latest --restart=Never \
     --overrides="{
       \"spec\": {
         \"nodeSelector\": {\"worker\": \"$((i+1))\"},
@@ -16,7 +21,7 @@ for i in {1..5}; do
           \"name\": \"$pod\",
           \"image\": \"busybox:latest\",
           \"imagePullPolicy\": \"IfNotPresent\",
-          \"command\": [\"sleep\", \"3750\"],
+          \"command\": [\"sh\", \"-c\", \"while true; do sleep 3750; done\"],
           \"volumeMounts\": [{
             \"name\": \"shared\",
             \"mountPath\": \"/data\",
@@ -30,15 +35,39 @@ for i in {1..5}; do
           }
         }]
       }
-    }"
+    }" &&
+    kubectl wait --for=condition=Ready pod/"$pod" --timeout=5400s; then
 
-  kubectl wait --for=condition=Ready pod/"$pod" --timeout=3750s
+    if timeout -k 10s 3750s kubectl cp --retries=5 \
+      "$pod":/data/logs "results/log/runner${i}"; then
+      echo "[SUCCESS] $pod: logs copied" >> results/cluster_info.txt
+    else
+      echo "[FAILED] $pod: logs copy failed" >> results/cluster_info.txt
+    fi
 
-  kubectl cp "$pod":/data/logs "results/log/runner${i}"
-  kubectl cp "$pod":/data/out "results/runner${i}"
+    if timeout -k 10s 3750s kubectl cp --retries=5 \
+      "$pod":/data/out "results/runner${i}"; then
+      echo "[SUCCESS] $pod: out copied" >> results/cluster_info.txt
+    else
+      echo "[FAILED] $pod: out copy failed" >> results/cluster_info.txt
+    fi
 
-  kubectl delete pod "$pod"
+  else
+    echo "[FAILED] $pod: Pod creation or readiness" >> results/cluster_info.txt
+  fi
+
+  kubectl delete pod "$pod" --ignore-not-found=true --timeout=60s || true
+
+) &
+
+  pids+=("$!")
 done
+
+for pid in "${pids[@]}"; do
+  wait "$pid" || true
+done
+
+echo "All collection tasks finished." >> results/cluster_info.txt
 
 echo "==== kubectl get pod -o wide ====" >> results/cluster_info.txt
 kubectl get pod -o wide >> results/cluster_info.txt
