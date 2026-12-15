@@ -36,11 +36,10 @@ for i in {1..5}; do
 
   kubectl wait --for=condition=Ready pod/"$pod" --timeout=3750s
 
-  kubectl cp "$pod":/data/logs "results/log/runner${i}"
-  kubectl cp "$pod":/data/out "results/runner${i}"
-
+  kubectl cp --retries=10 "$pod":/data/logs "results/log/runner${i}"
+  kubectl cp --retries=10 "$pod":/data/out "results/runner${i}"
+  sleep 10
   kubectl delete pod "$pod"
-
   sleep 10
 done
 
@@ -98,4 +97,8 @@ scp -o StrictHostKeyChecking=no ./runner2-deployment.yaml chuang@172.16.111.106:
 scp -o StrictHostKeyChecking=no ./runner3-deployment.yaml chuang@172.16.111.106:/home/chuang/${scenario}/$time/deployment_files/runner3-deployment.yaml
 scp -o StrictHostKeyChecking=no ./runner4-deployment.yaml chuang@172.16.111.106:/home/chuang/${scenario}/$time/deployment_files/runner4-deployment.yaml
 scp -o StrictHostKeyChecking=no ./runner5-deployment.yaml chuang@172.16.111.106:/home/chuang/${scenario}/$time/deployment_files/runner5-deployment.yaml
+
+sleep 5
+
 rm -rf results/
+rm -rf results-$time.tar.gz
