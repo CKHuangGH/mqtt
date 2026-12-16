@@ -36,8 +36,8 @@ for i in {1..5}; do
 
   kubectl wait --for=condition=Ready pod/"$pod" --timeout=3750s
 
-  kubectl cp --retries=10 "$pod":/data/logs "results/log/runner${i}"
-  kubectl cp --retries=10 "$pod":/data/out "results/runner${i}"
+  mkdir -p "results/log/runner${i}"; kubectl exec "$pod" -- sh -c 'tar cf - -C /data/logs . | gzip -9' | tar xzf - -C "results/log/runner${i}"
+  mkdir -p "results/runner${i}"; kubectl exec "$pod" -- sh -c 'tar cf - -C /data/out . | gzip -9' | tar xzf - -C "results/runner${i}"
   sleep 10
   kubectl delete pod "$pod"
   sleep 10
