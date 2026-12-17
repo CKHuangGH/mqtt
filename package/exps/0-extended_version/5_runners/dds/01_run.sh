@@ -20,8 +20,6 @@ for scenario in $(cat scenarios.txt); do
 
         kubectl wait --for=jsonpath='{.status.containerStatuses[*].state.terminated}' \
             pod/runnerdds{1,2,3,4,5} --timeout=3750s
-
-		sleep 360
 		  
         bash pull.sh "$times" "$scenario"
 

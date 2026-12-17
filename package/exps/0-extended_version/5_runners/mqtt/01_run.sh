@@ -28,8 +28,6 @@ for broker in $(tr -d '\r' < brokers.txt); do
 
             kubectl wait --for=jsonpath='{.status.containerStatuses[*].state.terminated}' \
                 pod/runnermqtt{1,2,3,4,5} --timeout=3750s
-				
-			sleep 360
 
             bash pull.sh "$times" "${scenario}_${broker}"
 
