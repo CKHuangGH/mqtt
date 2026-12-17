@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: runnermqtt4
+  labels:
+    app: runner
+    runner: runner4
+spec:
+  restartPolicy: Never
+  nodeSelector:
+    worker: "5"
+  hostname: runnermqtt4
+  subdomain: benchnet
+  containers:
+    - name: runnermqtt4
+      image: docker.io/library/ps_bench-runner:latest
+      imagePullPolicy: Never
+      env:
+        - name: BROKER_HOST
+          value: emqx
+        - name: BROKER_PORT
+          value: "1883"
+        - name: DEPLOY_DIR
+          value: /app/configs/builtin-test-suites/deployments
+        - name: DEVICE_DIR
+          value: /app/configs/builtin-test-suites/devices
+        - name: DIST_MODE
+          value: name
+        - name: NODE_NAME
+          value: runner4
+        - name: RELEASE_COOKIE
+          value: psmark_cookie
+        - name: RUN_TAG
+          value: mqtt_test
+        - name: SCENARIO
+          value: qossuite_smart_city_mqttv5_high
+        - name: SCEN_DIR
+          value: /app/configs/builtin-test-suites/testcases
+        - name: SYSTEM_LOG_DIR
+          value: /app/logs
+      volumeMounts:
+        - name: shared
+          mountPath: /app/out
+          subPath: out
+        - name: shared
+          mountPath: /app/logs
+          subPath: logs
+  volumes:
+    - name: shared
+      persistentVolumeClaim:
+        claimName: runnermqtt4-shared-pvc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: runnermqtt4-shared-pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 30Gi
+  storageClassName: local-path
