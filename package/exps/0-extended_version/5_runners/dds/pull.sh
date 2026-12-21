@@ -5,7 +5,7 @@ mkdir -p results
 mkdir -p results/log
 mkdir -p results/oom
 
-kubectl describe pod runnerdds{1,2,3,4,5} > results/pod_describe.txt 2>&1
+kubectl describe pod runnermqtt{1,2,3,4,5} > results/pod_describe.txt 2>&1
 
 for i in {1..5}; do
   pod="collector${i}"
@@ -28,7 +28,7 @@ for i in {1..5}; do
         \"volumes\": [{
           \"name\": \"shared\",
           \"persistentVolumeClaim\": {
-            \"claimName\": \"runnerdds${i}-shared-pvc\"
+            \"claimName\": \"runnermqtt${i}-shared-pvc\"
           }
         }]
       }

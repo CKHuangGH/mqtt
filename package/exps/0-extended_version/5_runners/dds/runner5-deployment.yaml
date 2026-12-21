@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: runnerdds5
+  name: runnermqtt5
   labels:
     app: runner
     runner: runner5
@@ -9,10 +9,10 @@ spec:
   restartPolicy: Never
   nodeSelector:
     worker: "6"
-  hostname: runnerdds5
+  hostname: runnermqtt5
   subdomain: benchnet
   containers:
-    - name: runnerdds5
+    - name: runnermqtt5
       image: docker.io/library/ps_bench-runner:latest
       imagePullPolicy: Never
       env:
@@ -44,12 +44,12 @@ spec:
   volumes:
     - name: shared
       persistentVolumeClaim:
-        claimName: runnerdds5-shared-pvc
+        claimName: runnermqtt5-shared-pvc
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: runnerdds5-shared-pvc
+  name: runnermqtt5-shared-pvc
 spec:
   accessModes: ["ReadWriteOnce"]
   resources:
