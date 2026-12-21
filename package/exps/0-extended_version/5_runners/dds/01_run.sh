@@ -19,8 +19,7 @@ for scenario in $(cat scenarios.txt); do
         done
 
         kubectl wait --for=jsonpath='{.status.containerStatuses[*].state.terminated}' \
-            pod/runnermqtt{1,2,3,4,5} --timeout=3750s
-		  
+pod/runnermqtt{1,2,3,4,5} --timeout=3750s
         bash pull.sh "$times" "$scenario"
 
         kubectl delete -f runner-service.yaml --ignore-not-found=true
