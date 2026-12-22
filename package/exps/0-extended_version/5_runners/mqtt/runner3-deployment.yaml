@@ -38,6 +38,8 @@ spec:
           value: /app/configs/builtin-test-suites/testcases
         - name: SYSTEM_LOG_DIR
           value: /app/logs
+        - name: BENCHMARK_ONLY
+          value: "true"
       volumeMounts:
         - name: shared
           mountPath: /app/out

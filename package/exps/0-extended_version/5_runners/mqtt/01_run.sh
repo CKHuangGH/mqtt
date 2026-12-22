@@ -15,8 +15,7 @@ for broker in $(tr -d '\r' < brokers.txt); do
 
             kubectl apply -f ${broker}-deployment.yaml
 
-            kubectl wait --for=condition=Available \
-                deployment/"$broker" --timeout=-1s || exit 1
+            kubectl wait --for=condition=Available deployment/"$broker" --timeout=-1s
 
             kubectl apply -f runner-service.yaml
             sleep 2
@@ -26,8 +25,7 @@ for broker in $(tr -d '\r' < brokers.txt); do
                 sleep 2
             done
 
-            kubectl wait --for=jsonpath='{.status.containerStatuses[*].state.terminated}' \
-                pod/runnermqtt{1,2,3,4,5} --timeout=3750s
+            kubectl wait --for=jsonpath='{.status.containerStatuses[*].state.terminated}' pod/runnermqtt{1,2,3,4,5} --timeout=3750s
 
             bash pull.sh "$times" "${scenario}_${broker}"
 
